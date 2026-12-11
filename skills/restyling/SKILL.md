@@ -83,6 +83,7 @@ Une passe existe : repartir de son petit plan, aller en 3. Sinon aller en 2.
 
 1. `preview_start` : `api` (:8080) puis `mobile-web` (:8081). Playwright installé hors du dépôt (`NODE_PATH`), `BROWSER_CHANNEL=msedge`, `DEMO_PASSWORD` (voir AGENTS.md).
 2. Liste des écrans : `tools/fidelity/screens/<rôle>.json`, une entrée par ligne de `SCREENS.md` : `{ "mock", "url", "click" }`. Les états comptent (vide, erreur, feuille ouverte).
+   **Aucune maquette ne reste sans entrée** : chaque mesure imprime « Maquettes sans entrée dans une liste : N sur T » avec leurs noms. Tant que N n'est pas zéro, le travail n'est pas fini : lister l'écran, puis le construire s'il manque (section suivante). Le dossier `web` n'est pas l'application mobile et n'est pas compté.
 3. Un état que la base n'a pas : créer la donnée avec `tools/fidelity/demo_states.py`. Jamais de donnée factice écrite dans un écran.
 4. Première mesure complète : elle devient la **base** de la série (`base.json`, images dans `base/`), avec le réglage. Puis mettre le plan dans la liste de tâches :
 

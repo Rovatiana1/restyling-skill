@@ -187,6 +187,14 @@ function stop({ before, after, pass, passes, seuil, communes = 0 }) {
   return gain < seuil && !communes ? `ARRÊT conseillé : la passe n’a gagné que ${gain} % (seuil ${seuil} %) et aucune cause commune ne reste. ${more}` : null;
 }
 
+// Les maquettes qui n'ont aucune entrée dans les listes d'écrans : elles ne sont ni mesurées ni corrigées, et la couverture d'une liste ne les voit pas.
+// files : chemins relatifs des maquettes (« client/client-home.html »), entries : les « mock » de toutes les listes. Le dossier web (site Collectis) n'est pas l'application mobile.
+function uncovered(files, entries) {
+  const seen = new Set(entries.map((m) => String(m).split('?')[0]));
+  const all = files.filter((f) => f.endsWith('.html') && !f.startsWith('web/'));
+  return { total: all.length, missing: all.filter((f) => !seen.has(f)) };
+}
+
 // Les chiffres d'un rôle : base et maintenant sur les mêmes écrans ; les écrans hors base sont comptés à part.
 function tally(base, now) {
   const was = new Map(base.map((s) => [s.mock, s.count]));
@@ -208,4 +216,4 @@ function spec(m) {
   return rows.sort((a, b) => a.y - b.y || a.x - b.x).map((r) => r.t);
 }
 
-module.exports = { spec, compare, plan, describe, line, short, progress, stop, settings, tally };
+module.exports = { spec, compare, plan, describe, line, short, progress, stop, settings, tally, uncovered };

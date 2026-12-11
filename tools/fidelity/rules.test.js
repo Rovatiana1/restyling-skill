@@ -1,6 +1,6 @@
 // node tools/fidelity/rules.test.js
 const assert = require('assert');
-const { compare, plan, describe, progress, stop, settings, tally } = require('./rules');
+const { compare, plan, describe, progress, stop, settings, tally, uncovered } = require('./rules');
 
 const text = (over) => ({ key: 'planifiée', text: 'PLANIFIÉE', size: 10, weight: '600', family: 'mono', line: 14, spacing: 0, color: 'rgb(15, 23, 42)', x: 0, y: 0, w: 60, h: 14, ...over });
 const box = (over) => ({ key: 'à payer', label: 'à payer', x: 20, y: 100, w: 335, h: 66, top: 14, bottom: 14, left: 14, right: 14, radius: 16, border: 1, borderColor: 'rgb(241, 245, 249)', bg: 'rgb(255, 255, 255)', shadow: false, style: '', children: [], ...over });
@@ -96,4 +96,6 @@ const t = tally([{ mock: 'a', count: 10 }, { mock: 'b', count: 5 }], [{ mock: 'a
 assert.deepStrictEqual(t, { screens: 2, base: 15, now: 4, gain: 73, zero: 1, extra: 1, extraCount: 7 });
 assert.strictEqual(tally([], [{ mock: 'a', count: 3 }]).extra, 1);
 
+// Les maquettes sans entrée : les « ?query » comptent pour leur fichier, le dossier web est écarté.
+assert.deepStrictEqual(uncovered(['a/x.html', 'a/y.html', 'web/z.html', 'a/k.css'], ['a/x.html?etat=1']), { total: 2, missing: ['a/y.html'] });
 console.log('rules : ok');

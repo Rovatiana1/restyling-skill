@@ -17,7 +17,7 @@
 // Il faut l'app web sur :8081 (EXPO_PUBLIC_E2E=1) et le serveur sur :8080. BROWSER_CHANNEL=msedge utilise Edge.
 const fs = require('fs'), path = require('path');
 const { pathToFileURL } = require('url');
-const { compare, plan, describe, line, short, progress, stop, settings, tally, spec } = require('./rules');
+const { compare, plan, describe, line, short, progress, stop, settings, tally, spec, uncovered } = require('./rules');
 
 const opt = (name) => (process.argv.find((a) => a.startsWith(`--${name}=`)) || '').slice(name.length + 3);
 const [listFile, phone] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
@@ -318,6 +318,8 @@ if (opt('spec')) {
   const remeasured = results.filter((r) => before.screens.some((x) => x.mock === r.mock));
   const sumBefore = remeasured.reduce((n, r) => n + before.screens.find((x) => x.mock === r.mock).count, 0), sumAfter = remeasured.reduce((n, r) => n + r.count, 0);
   const listed = JSON.parse(fs.readFileSync(listFile, 'utf8')).length;
+  const dir = path.dirname(listFile), entries = fs.readdirSync(dir).filter((f) => f.endsWith('.json') && !/-limite|reglage/.test(f)).flatMap((f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')).map((s) => s.mock));
+  const unc = uncovered(fs.readdirSync(MOCK, { recursive: true }).map((f) => f.replace(/\\/g, '/')), entries);
 
   // Sortie courte : l'analyse de la passe et le petit plan suivant (causes communes d'abord). Le détail se demande avec --screen.
   const groups = plan(screens);
@@ -332,6 +334,7 @@ if (opt('spec')) {
       : `BASE : ${total} écarts sur ${screens.length} écrans. Réglage : ${reglage.passes || 'sans limite de'} passes, seuil ${reglage.seuil} % (--passes=N, --seuil=N pour changer).`,
     pass ? `Cette passe : ${sumBefore} → ${sumAfter} sur ${remeasured.length} écran(s) remesuré(s) · ${solved} réglés · ${added.length} apparus` : '',
     `Couverture : ${screens.length}/${listed} écrans de la liste mesurés${t.extra && pass ? ` · ${t.extra} hors base (${t.extraCount} écarts)` : ''}${failed.length ? ` · ${failed.length} non mesuré(s)` : ''} · ${t.zero} conforme(s)`,
+    `Maquettes sans entrée dans une liste : ${unc.missing.length} sur ${unc.total}${unc.missing.length ? ' (à lister, puis à construire si l’écran manque) : ' + unc.missing.slice(0, 12).map(short).join(', ') + (unc.missing.length > 12 ? ` … +${unc.missing.length - 12}` : '') : ''}`,
     (() => { const top = screens.filter((s) => s.count).sort((a, b) => b.count - a.count); return top.slice(0, 6).map((s) => `${short(s.mock)} ${s.count}`).join(' · ') + (top.length > 6 ? ` · … ${top.length - 6} autres` : ''); })(),
     ...(added.length ? ['APPARUS, à regarder d’abord :', ...added.slice(0, 5).map((f) => cut(`- ${line(f)} [${short(f.screen)}]`))] : []),
     ...(groups.length ? [`PETIT PLAN (${Math.min(5, groups.length)} causes sur ${groups.length}) :`, ...groups.slice(0, 5).map((g, i) => cut(`${i + 1}. ${describe(g)}`))] : []),
