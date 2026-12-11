@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<!-- Gabarit du tableau de bord de fidélité, rempli par report.js. Forme commune des rapports ENTO (tools/rapport/ento.css).
+     Toujours les mêmes questions, dans le même ordre (QUESTIONS dans report.js) ; seulement des chiffres et des graphiques. -->
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fidélité des écrans ENTO</title>
+<meta name="claude:search" content="Tableau de bord de fidélité de l’application mobile ENTO à ses maquettes : écarts restants, part réglée, écrans conformes, couverture, progression par passe, écrans et causes principales, par espace.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>{{css}}</style></head><body>
+<div class="wrap">
+  <header class="top">
+    <p class="eyebrow">ENTO · application mobile · fidélité aux maquettes · {{date}}</p>
+    <h1>Tableau de bord de fidélité</h1>
+    <div class="legend">{{legend}}</div>
+  </header>
+  <section class="kpis" aria-label="Chiffres clés">{{tiles}}</section>
+  <section class="board">{{charts}}</section>
+  <footer class="sign"><p><b>Signé : Claude, skill /restyling</b>, pour ENTO · {{signature}}</p></footer>
+</div>
+</body></html>

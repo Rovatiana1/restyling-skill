@@ -1,0 +1,5 @@
+[
+  { "mock": "client/accueil.html", "url": "/(client)" },
+  { "mock": "client/accueil-vide.html", "url": "/(client)", "api": [{ "url": "missions", "data": { "items": [] } }] },
+  { "mock": "client/accueil-hors-ligne.html", "url": "/(client)", "offline": true }
+]
