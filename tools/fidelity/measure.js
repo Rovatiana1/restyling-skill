@@ -268,6 +268,8 @@ if (opt('spec')) {
       await mock.addStyleTag({ content: '.navbar{height:68px!important;padding-bottom:6px!important}.footer,.cta-bar{padding-bottom:12px!important}' });
       const m = await mock.evaluate(collect, '.phone');
       simulated = s.api || []; // avant open() : la tournée est lue au chargement de l'espace, puis gardée en cache
+      // Le cache disque (staleTime 5 min) montrerait la vraie réponse : on l'efface pour que l'écran lise la simulation.
+      if (s.api) await app.evaluate(() => { for (const k of Object.keys(localStorage)) if (k.includes('ento_rq_cache')) localStorage.removeItem(k); });
       if (phone) await open(8000);
       if (s.prepare) require('child_process').execFileSync('python', [path.join(__dirname, 'demo_states.py'), ...s.prepare.split(' ')], { env: process.env, stdio: 'ignore' });
       await app.context().setOffline(!!s.offline);
