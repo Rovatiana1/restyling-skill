@@ -1,6 +1,6 @@
 // node tools/fidelity/rules.test.js
 const assert = require('assert');
-const { compare, plan, describe, progress, stop, settings, tally, uncovered } = require('./rules');
+const { mergePatch, compare, plan, describe, progress, stop, settings, tally, uncovered } = require('./rules');
 
 const text = (over) => ({ key: 'planifiée', text: 'PLANIFIÉE', size: 10, weight: '600', family: 'mono', line: 14, spacing: 0, color: 'rgb(15, 23, 42)', x: 0, y: 0, w: 60, h: 14, ...over });
 const box = (over) => ({ key: 'à payer', label: 'à payer', x: 20, y: 100, w: 335, h: 66, top: 14, bottom: 14, left: 14, right: 14, radius: 16, border: 1, borderColor: 'rgb(241, 245, 249)', bg: 'rgb(255, 255, 255)', shadow: false, style: '', children: [], ...over });
@@ -8,6 +8,12 @@ const screen = (over) => ({ texts: [], boxes: [], icons: [], dots: [], ...over }
 
 // Deux écrans identiques : aucun écart.
 assert.deepStrictEqual(compare(screen({ texts: [text()], boxes: [box()] }), screen({ texts: [text()], boxes: [box()] })), []);
+
+// Un état vide centré dans l'espace restant : la maquette a 225 px de vide, l'app 46 (bloc collé en haut, y 198 après un bloc fini à 152).
+const topBox = box({ key: 'nouveau', label: 'nouveau', y: 108, h: 44 });
+const gapMock = compare(screen({ boxes: [topBox, box({ y: 377, h: 100 })] }), screen({ boxes: [topBox, box({ y: 198, h: 100 })] }));
+assert.ok(gapMock.some((f) => f.param === 'espace entre blocs' && /centrer/.test(f.fix)), 'grand vide non centré');
+assert.deepStrictEqual(compare(screen({ boxes: [topBox, box({ y: 377, h: 100 })] }), screen({ boxes: [topBox, box({ y: 380, h: 100 })] })).filter((f) => f.param === 'espace entre blocs'), []);
 
 // Un pixel d'arrondi de rendu ne compte pas ; la graisse si, avec la classe à mettre.
 const weight = compare(screen({ texts: [text()] }), screen({ texts: [text({ weight: '500', h: 15 })] }));
@@ -99,3 +105,5 @@ assert.strictEqual(tally([], [{ mock: 'a', count: 3 }]).extra, 1);
 // Les maquettes sans entrée : les « ?query » comptent pour leur fichier, le dossier web est écarté.
 assert.deepStrictEqual(uncovered(['a/x.html', 'a/y.html', 'web/z.html', 'a/k.css'], ['a/x.html?etat=1']), { total: 2, missing: ['a/y.html'] });
 console.log('rules : ok');
+
+assert.deepStrictEqual(mergePatch({ user: { id: 1, onboarded_at: 'x' }, roles: [1] }, { user: { onboarded_at: null } }), { user: { id: 1, onboarded_at: null }, roles: [1] });

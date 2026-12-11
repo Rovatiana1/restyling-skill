@@ -116,6 +116,8 @@ function compare(mock, app) {
         const between = (list, top, bottom) => list.some((e) => e.y >= top - 2 && e.y + e.h <= bottom + 2);
         if (between(alone, pm.y + pm.h, m.y) || between(extra, pa.y + pa.h, a.y)) continue;
         if (gm >= 0 && ga >= 0 && gm < 80 && Math.abs(ga - gm) > 2) add('écart', `${pm.label.slice(0, 24)} / ${m.label.slice(0, 24)}`, 'espace entre blocs', String(gm), String(ga), `gap ou marge du parent : ${gm}px`);
+        // Un grand vide (bloc centré dans l'espace restant, pied d'écran) : seul un écart net compte, la hauteur du contenu pouvant varier.
+        else if (gm >= 80 && ga >= 0 && Math.abs(ga - gm) > 12) add('écart', `${pm.label.slice(0, 24)} / ${m.label.slice(0, 24)}`, 'espace entre blocs', String(gm), String(ga), 'bloc à centrer dans l’espace restant (flex-1 + justify-center) ou à coller en bas (flex-1 + justify-end)');
       }
     }
     // Un texte absent se voit déjà dans la boîte qui le porte : on ne signale que les boîtes et les icônes.
@@ -216,4 +218,12 @@ function spec(m) {
   return rows.sort((a, b) => a.y - b.y || a.x - b.x).map((r) => r.t);
 }
 
-module.exports = { spec, compare, plan, describe, line, short, progress, stop, settings, tally, uncovered };
+// Une réponse simulée « par retouche » : la vraie réponse du serveur, avec seulement les champs de `patch` changés (objets fusionnés, le reste remplacé).
+function mergePatch(data, patch) {
+  if (!patch || typeof patch !== 'object' || Array.isArray(patch) || !data || typeof data !== 'object' || Array.isArray(data)) return patch;
+  const out = { ...data };
+  for (const [k, v] of Object.entries(patch)) out[k] = mergePatch(data[k], v);
+  return out;
+}
+
+module.exports = { mergePatch, spec, compare, plan, describe, line, short, progress, stop, settings, tally, uncovered };
