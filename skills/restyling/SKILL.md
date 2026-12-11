@@ -1,5 +1,6 @@
 ---
 name: restyling
+license: MIT
 description: Copie conforme d'une maquette dans l'application, au pixel et par boucles - un outil mesure chaque boîte, texte, icône et point, donne un plan court avec la correction, et on recommence jusqu'à zéro écart, en trois passes par défaut (réglable au départ, changeable ensuite). Refuse de travailler sans maquette. Termine par un rapport avec mesures et preuves. À utiliser quand l'utilisateur tape /restyling ou demande de coller l'application à la maquette.
 argument-hint: "[client | agent | prestataire | admin | partages | nom d'une maquette]"
 ---
