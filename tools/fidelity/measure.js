@@ -11,13 +11,19 @@
 // liste : [{ "mock": "client/client-home.html", "url": "/(client)", "click": ["Reporter"] }]
 //   état introuvable dans la base ? l'écran le simule, sans toucher aux données :
 //   "api": [{ "url": "missions/today", "data": { … } }]   réponse simulée du serveur (url = morceau, "method", "status" en option ; "data" comme le vrai serveur)
+//   "api": [{ "url": "auth/me", "patch": { "user": { "onboarded_at": null } } }]   la vraie réponse, avec seulement ces champs changés
+//   "fill": [["Sujet", "Collecte non effectuée"]]         champs à remplir (libellé, texte), avant les touchers de « click »
+//   "queue": [{ "type": "stop_validate", "endpoint": "…", "payload": {…}, "status": "failed", "tries": 2 }]   remplit la file « Envois »
+//   "deny": ["geolocation"]                                 permission refusée
+//   "api": [{ "url": "auth/login/verify", "status": 401, "errors": [{ "code": "X", "message": "…", "details": { … } }] }]   erreur simulée du serveur
 //   "offline": true                                        l'application sans réseau
+//   "eval": "globalThis.__biometric = { hold: true }"      JavaScript exécuté dans la page avant d'ouvrir l'écran (état en mémoire : seconde étape, biométrie simulée)
 //   "prepare": "tour"                                      lance d'abord tools/fidelity/demo_states.py tour (jamais reset)
 // Sortie 0 : conforme. 1 : il reste des écarts (corriger, relancer). 2 : pas de maquette, rien à faire.
-// Il faut l'app web sur :8081 (EXPO_PUBLIC_E2E=1) et le serveur sur :8080. BROWSER_CHANNEL=msedge utilise Edge.
+// Il faut l'app web sur :8081 (EXPO_PUBLIC_E2E=1), ou son export statique (APP_URL) et le serveur sur :8080. BROWSER_CHANNEL=msedge utilise Edge.
 const fs = require('fs'), path = require('path');
 const { pathToFileURL } = require('url');
-const { compare, plan, describe, line, short, progress, stop, settings, tally, spec, uncovered } = require('./rules');
+const { mergePatch, compare, plan, describe, line, short, progress, stop, settings, tally, spec, uncovered } = require('./rules');
 
 const opt = (name) => (process.argv.find((a) => a.startsWith(`--${name}=`)) || '').slice(name.length + 3);
 const [listFile, phone] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
@@ -25,7 +31,7 @@ const OUT = opt('out') || path.resolve(__dirname, '../../build/fidelite', path.b
 const JOURNAL = path.join(OUT, 'progression.md');
 const ONLY = opt('only') ? opt('only').split(',') : null;
 const MOCK = path.resolve(__dirname, '../../docs/design-test/candy-pop-v4');
-const BASE = 'http://localhost:8081';
+const BASE = process.env.APP_URL || 'http://localhost:8081'; // APP_URL=http://localhost:8082 : l'export statique (tools/fidelity/serve.js), sans Metro
 const RESULTS = path.join(OUT, 'mesures.json');
 const STARTED = Date.now();
 const previous = () => (fs.existsSync(RESULTS) ? JSON.parse(fs.readFileSync(RESULTS, 'utf8')) : { screens: [], failed: [] });
@@ -216,10 +222,14 @@ if (opt('spec')) {
   const mock = await (await b.newContext({ viewport: { width: 460, height: 900 }, reducedMotion: 'reduce' })).newPage();
   // Réponses simulées par écran : on prend une vraie réponse du serveur (curl), on la change, on la met dans la liste.
   let simulated = [];
-  await app.route(/:8080\/api\/v1\//, (route) => {
+  await app.route(/:8080\/api\/v1\//, async (route) => {
     const hit = simulated.find((x) => route.request().url().includes(x.url) && (!x.method || x.method === route.request().method()));
     if (!hit) return route.continue();
-    return route.fulfill({ status: hit.status || 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ success: !hit.status || hit.status < 400, data: hit.data }) });
+    if (hit.patch) { // la vraie réponse, avec seulement quelques champs changés
+      const real = await route.fetch(), body = await real.json();
+      return route.fulfill({ response: real, json: { ...body, data: mergePatch(body.data, hit.patch) } });
+    }
+    return route.fulfill({ status: hit.status || 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ success: !hit.status || hit.status < 400, data: hit.data, ...(hit.errors ? { errors: hit.errors } : {}) }) });
   });
   app.setDefaultNavigationTimeout(90000); // le serveur de développement est parfois lent à recharger
   // Un serveur chargé fait dépasser le délai des polices : on recharge tant que l'écran d'erreur est là.
@@ -272,14 +282,28 @@ if (opt('spec')) {
       if (s.api) await app.evaluate(() => { for (const k of Object.keys(localStorage)) if (k.includes('ento_rq_cache')) localStorage.removeItem(k); });
       if (phone) await open(8000);
       if (s.prepare) require('child_process').execFileSync('python', [path.join(__dirname, 'demo_states.py'), ...s.prepare.split(' ')], { env: process.env, stdio: 'ignore' });
+      if (s.eval) await app.evaluate(s.eval);
+      if (s.queue) await app.evaluate((items) => { // la file « Envois » (la base du navigateur est un leurre, lib/db.web.ts) : { type, endpoint, payload, status: pending|in_flight|failed|conflict, tries }
+        globalThis.__queueRows = items.map((it, i) => ({ id: 'q' + i, mutation_type: it.type, payload: JSON.stringify(it.payload), idempotency_key: 'k' + i, endpoint: it.endpoint, method: 'POST', created_at: Date.now() - i * 60000,
+          retry_count: it.tries || 0, status: it.status || 'pending', server_response: null, last_attempt_at: null, last_error: null }));
+      }, s.queue);
+      if (s.queue) { await app.evaluate(() => { window.dispatchEvent(new Event('offline')); window.dispatchEvent(new Event('online')); }); await app.waitForTimeout(1500); } // le bandeau relit la file
+      if (s.deny) await app.context().clearPermissions(); // « deny »: ["geolocation"] : la permission est refusée pour cet écran
       await app.context().setOffline(!!s.offline);
       await app.evaluate((u) => globalThis.__router.navigate(u), s.url); await settle(10000);
       if (!s.coach && await app.getByText(/ASTUCE \d SUR 3/).first().isVisible().catch(() => false)) { await app.getByText('Passer', { exact: true }).last().click(); await settle(4000); }
-      for (const label of s.click || []) { await app.getByText(label, { exact: true }).last().click({ timeout: 5000 }); await settle(5000); }
+      for (const [label, text] of s.fill || []) { await app.getByLabel(label).first().fill(text); await app.waitForTimeout(150); }
+      for (const label of s.click || []) {
+        if (typeof label === 'object') { // { "text": "…", "file": "chemin" } : le clic ouvre un sélecteur de fichier
+          const [chooser] = await Promise.all([app.waitForEvent('filechooser'), app.getByLabel(label.text).last().click({ timeout: 5000 })]);
+          await chooser.setFiles(path.resolve(__dirname, label.file)); await settle(5000);
+        } else { await app.getByText(label, { exact: true }).last().click({ timeout: 5000 }); await settle(5000); }
+      }
       // Un serveur chargé fait parfois dépasser le délai des polices : l'écran d'erreur ne se mesure pas.
       if (await broken()) throw new Error('erreur affichée par l’application');
       const seen = await app.evaluate(collect, null);
       await app.context().setOffline(false); simulated = [];
+      if (s.deny) await app.context().grantPermissions(s.deny);
       // Les relevés bruts sont gardés : la comparaison se rejoue sans navigateur (--rejouer).
       fs.mkdirSync(path.join(OUT, 'brut'), { recursive: true });
       fs.writeFileSync(path.join(OUT, 'brut', short(s.mock) + '.json'), JSON.stringify({ mock: s.mock, m, a: seen }));

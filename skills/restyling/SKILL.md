@@ -81,7 +81,7 @@ Une passe existe : repartir de son petit plan, aller en 3. Sinon aller en 2.
 
 ## 2. Préparer et planifier
 
-1. `preview_start` : `api` (:8080) puis `mobile-web` (:8081). Playwright installé hors du dépôt (`NODE_PATH`), `BROWSER_CHANNEL=msedge`, `DEMO_PASSWORD` (voir AGENTS.md).
+1. **Plusieurs agents ou mesures longues : servir l'export statique, pas Metro** (Metro manque de mémoire et tombe en 1 à 2 heures, code 134). `cd collector-mobile && EXPO_PUBLIC_E2E=1 EXPO_PUBLIC_API_BASE_URL=… yarn expo export -p web --output-dir D:/0000_ROVA/0099_TRAVAIL/cache/collector-web`, puis `node tools/fidelity/serve.js <dossier> 8082`, puis `APP_URL=http://localhost:8082` devant `measure.js`. Ré-exporter après des corrections (environ 4 min). Un seul agent qui corrige : `preview_start` : `api` (:8080) puis `mobile-web` (:8081). Playwright installé hors du dépôt (`NODE_PATH`), `BROWSER_CHANNEL=msedge`, `DEMO_PASSWORD` (voir AGENTS.md).
 2. Liste des écrans : `tools/fidelity/screens/<rôle>.json`, une entrée par ligne de `SCREENS.md` : `{ "mock", "url", "click" }`. Les états comptent (vide, erreur, feuille ouverte).
    **Aucune maquette ne reste sans entrée** : chaque mesure imprime « Maquettes sans entrée dans une liste : N sur T » avec leurs noms. Tant que N n'est pas zéro, le travail n'est pas fini : lister l'écran, puis le construire s'il manque (section suivante). Le dossier `web` n'est pas l'application mobile et n'est pas compté.
 3. Un état que la base n'a pas : créer la donnée avec `tools/fidelity/demo_states.py`. Jamais de donnée factice écrite dans un écran.
