@@ -128,7 +128,7 @@ node tools/fidelity/measure.js tools/fidelity/screens/client.json "034 00 000 01
 |---|---|
 | `PAS CONFORME` | continuer avec le petit plan |
 | `RÉGRESSION` | regarder « APPARUS », revoir la dernière correction avant toute autre chose |
-| `ARRÊT conseillé` | passes prévues faites, ou gain sous le seuil : itérer encore si le petit plan a des causes claires, sinon écrire ce qui reste |
+| `ARRÊT conseillé` | passes prévues faites, ou gain sous le seuil **et** plus aucune cause commune (touchant 3 écrans ou plus) dans le petit plan : tant qu'il en reste, continuer ; sinon itérer encore si le petit plan a des causes claires, sinon écrire ce qui reste |
 | `CONFORME` | aller en 4 |
 
 Une `RÉGRESSION` sans modification de ta part vient des données, ou d'un écran ajouté au total. La régression se juge sur les écrans remesurés seulement.

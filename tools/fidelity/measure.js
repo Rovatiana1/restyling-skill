@@ -267,8 +267,8 @@ if (opt('spec')) {
       // La maquette réserve 22 px en bas pour le trait d'accueil ; sur téléphone la zone sûre les ajoute, pas le navigateur.
       await mock.addStyleTag({ content: '.navbar{height:68px!important;padding-bottom:6px!important}.footer,.cta-bar{padding-bottom:12px!important}' });
       const m = await mock.evaluate(collect, '.phone');
+      simulated = s.api || []; // avant open() : la tournée est lue au chargement de l'espace, puis gardée en cache
       if (phone) await open(8000);
-      simulated = s.api || [];
       if (s.prepare) require('child_process').execFileSync('python', [path.join(__dirname, 'demo_states.py'), ...s.prepare.split(' ')], { env: process.env, stdio: 'ignore' });
       await app.context().setOffline(!!s.offline);
       await app.evaluate((u) => globalThis.__router.navigate(u), s.url); await settle(10000);
@@ -322,7 +322,7 @@ if (opt('spec')) {
   const cut = (t) => (t.length > 170 ? t.slice(0, 169) + '…' : t);
   const verdict = !total && !failed.length ? 'CONFORME : zéro écart.'
     : added.length > solved && sumAfter > sumBefore ? 'RÉGRESSION : la dernière correction crée plus d’écarts qu’elle n’en règle. La revoir avant de continuer.'
-      : stop({ before: sumBefore, after: sumAfter, pass, passes: reglage.passes, seuil: reglage.seuil })
+      : stop({ before: sumBefore, after: sumAfter, pass, passes: reglage.passes, seuil: reglage.seuil, communes: groups.filter((g) => g.screens.length >= 3).length })
         || 'PAS CONFORME : appliquer le petit plan, puis relancer.';
   const minutes = Math.round((Date.now() - STARTED) / 6000) / 10;
   const text = [

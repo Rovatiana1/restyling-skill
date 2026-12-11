@@ -86,6 +86,7 @@ assert.deepStrictEqual(settings({ passes: 5, seuil: 15 }, ['--seuil=20', '--jusq
 const cap = { passes: 3, seuil: 15 };
 assert.strictEqual(stop({ before: 100, after: 80, pass: 2, ...cap }), null);
 assert.match(stop({ before: 100, after: 90, pass: 2, ...cap }), /10 %/);
+assert.strictEqual(stop({ before: 100, after: 90, pass: 2, ...cap, communes: 2 }), null); // cause commune restante : on continue
 assert.match(stop({ before: 100, after: 50, pass: 3, ...cap }), /3\/3 passes/);
 assert.strictEqual(stop({ before: 100, after: 99, pass: 9, passes: 0, seuil: 15 }), null);
 assert.strictEqual(stop({ before: 0, after: 0, pass: 1, ...cap }), null);

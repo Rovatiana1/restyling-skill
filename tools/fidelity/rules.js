@@ -177,13 +177,14 @@ function settings(saved, argv) {
 }
 
 // L'arrêt conseillé : les passes prévues sont faites, ou la passe a gagné moins que le seuil. On peut continuer si des causes restent claires.
-function stop({ before, after, pass, passes, seuil }) {
+// communes : causes communes restantes dans le petit plan (touchant au moins 3 écrans). Tant qu'il y en a, un gain faible n'est pas une raison de s'arrêter.
+function stop({ before, after, pass, passes, seuil, communes = 0 }) {
   if (!after || passes === 0) return null; // 0 : « jusqu’à zéro », ni plafond ni seuil
   const more = 'On peut encore itérer si le petit plan montre des causes claires ; sinon écrire ce qui reste et pourquoi.';
   if (passes && pass >= passes) return `ARRÊT conseillé : ${pass}/${passes} passes faites. ${more}`;
   if (!before || pass < 1) return null;
   const gain = Math.round(((before - after) / before) * 100);
-  return gain < seuil ? `ARRÊT conseillé : la passe n’a gagné que ${gain} % (seuil ${seuil} %). ${more}` : null;
+  return gain < seuil && !communes ? `ARRÊT conseillé : la passe n’a gagné que ${gain} % (seuil ${seuil} %) et aucune cause commune ne reste. ${more}` : null;
 }
 
 // Les chiffres d'un rôle : base et maintenant sur les mêmes écrans ; les écrans hors base sont comptés à part.
