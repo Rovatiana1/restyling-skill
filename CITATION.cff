@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "Si ce skill vous sert, merci de le citer."
+title: "/restyling : copie conforme d'une maquette dans une application"
+type: software
+authors:
+  - alias: "Rovatiana1"
+license: MIT
+repository-code: "https://github.com/Rovatiana1/restyling-skill"
+date-released: "2026-12-11"

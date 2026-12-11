@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 330" role="img" aria-labelledby="t d">
+  <title id="t">La boucle de /restyling</title>
+  <desc id="d">Maquette et application, mesure, petit plan, correction, verdict. Tant qu'il reste des causes claires, on remesure.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#64748B"/></marker>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9B5DE5"/><stop offset="1" stop-color="#7C3AED"/></linearGradient>
+    <style>
+      text{font-family:Inter,system-ui,sans-serif;fill:#1B1530}
+      .h{font-weight:700;font-size:15px}.s{font-size:12px;fill:#5F5878}.m{font:500 11px 'JetBrains Mono',ui-monospace,monospace;fill:#7C3AED;letter-spacing:.06em}
+      .box{fill:#fff;stroke:#E4DDF3;stroke-width:1.5}
+    </style>
+  </defs>
+  <rect width="800" height="330" rx="20" fill="#FAF8FE"/>
+  <text x="30" y="38" class="m">LA BOUCLE · TROIS PASSES PAR DÉFAUT, RÉGLABLES</text>
+
+  <g transform="translate(30 70)">
+    <rect class="box" width="132" height="86" rx="14"/>
+    <rect x="16" y="16" width="38" height="54" rx="7" fill="#F3EFFB" stroke="#9B5DE5" stroke-width="1.5"/>
+    <rect x="78" y="16" width="38" height="54" rx="7" fill="#F3EFFB" stroke="#9B5DE5" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="66" y="48" text-anchor="middle" class="h">=</text>
+    <text x="35" y="82" text-anchor="middle" class="s" font-size="10">maquette</text>
+    <text x="97" y="82" text-anchor="middle" class="s" font-size="10">app</text>
+  </g>
+  <g transform="translate(200 70)"><rect class="box" width="132" height="86" rx="14"/>
+    <text x="66" y="34" text-anchor="middle" class="h">1. Mesure</text>
+    <text x="66" y="54" text-anchor="middle" class="s">boîtes, textes,</text><text x="66" y="70" text-anchor="middle" class="s">icônes, points</text></g>
+  <g transform="translate(370 70)"><rect class="box" width="132" height="86" rx="14"/>
+    <text x="66" y="34" text-anchor="middle" class="h">2. Petit plan</text>
+    <text x="66" y="54" text-anchor="middle" class="s">5 causes au plus,</text><text x="66" y="70" text-anchor="middle" class="s">avec la classe</text></g>
+  <g transform="translate(540 70)"><rect width="132" height="86" rx="14" style="fill:url(#g)"/>
+    <text x="66" y="34" text-anchor="middle" class="h" style="fill:#fff">3. Correction</text>
+    <text x="66" y="54" text-anchor="middle" class="s" style="fill:#EEE6FD">Claude ou</text><text x="66" y="70" text-anchor="middle" class="s" style="fill:#EEE6FD">sous-agents</text></g>
+  <g transform="translate(710 70)"><rect class="box" width="70" height="86" rx="14" stroke="#0F766E"/>
+    <text x="35" y="40" text-anchor="middle" class="h" style="fill:#0F766E">0</text>
+    <text x="35" y="58" text-anchor="middle" class="s">écart</text><text x="35" y="73" text-anchor="middle" class="s">= fini</text></g>
+
+  <g stroke="#64748B" stroke-width="2" fill="none" marker-end="url(#a)">
+    <path d="M162 113H196"/><path d="M332 113H366"/><path d="M502 113H536"/><path d="M672 113H706"/>
+  </g>
+  <path d="M606 160V230Q606 250 586 250H286Q266 250 266 230V162" fill="none" stroke="#7C3AED" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a)"/>
+  <text x="436" y="244" text-anchor="middle" class="h" style="fill:#7C3AED">on remesure</text>
+  <text x="436" y="270" text-anchor="middle" class="s">tant que le plan montre des causes claires (seuil conseillé : 15 % de gain par passe)</text>
+
+  <g transform="translate(30 290)"><rect width="740" height="28" rx="8" fill="#EEE6FD"/>
+    <text x="14" y="19" class="s" style="fill:#4C1D95">Écran absent ou état introuvable ? <tspan font-weight="700">--spec</tspan> donne la fiche de construction ; <tspan font-weight="700">api</tspan>, <tspan font-weight="700">offline</tspan>, <tspan font-weight="700">prepare</tspan> simulent l'état.</text></g>
+</svg>
